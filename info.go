@@ -38,7 +38,7 @@ func (i *Info) postTimeRangeRequest(
 		payload[k] = v
 	}
 
-	resp, err := i.client.post("/info", payload)
+	resp, err := i.client.Post("/info", payload)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch %s: %w", requestType, err)
 	}
@@ -88,7 +88,7 @@ func NewInfo(baseURL string, skipWS bool, meta *Meta, spotMeta *SpotMeta) *Info 
 }
 
 func (i *Info) Meta() (*Meta, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "meta",
 	})
 	if err != nil {
@@ -104,7 +104,7 @@ func (i *Info) Meta() (*Meta, error) {
 }
 
 func (i *Info) SpotMeta() (*SpotMeta, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "spotMeta",
 	})
 	if err != nil {
@@ -125,7 +125,7 @@ func (i *Info) NameToAsset(name string) int {
 }
 
 func (i *Info) UserState(address string) (*UserState, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "clearinghouseState",
 		"user": address,
 	})
@@ -141,7 +141,7 @@ func (i *Info) UserState(address string) (*UserState, error) {
 }
 
 func (i *Info) SpotUserState(address string) (*UserState, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "spotClearinghouseState",
 		"user": address,
 	})
@@ -157,7 +157,7 @@ func (i *Info) SpotUserState(address string) (*UserState, error) {
 }
 
 func (i *Info) OpenOrders(address string) ([]OpenOrder, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "openOrders",
 		"user": address,
 	})
@@ -173,7 +173,7 @@ func (i *Info) OpenOrders(address string) ([]OpenOrder, error) {
 }
 
 func (i *Info) FrontendOpenOrders(address string) ([]OpenOrder, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "frontendOpenOrders",
 		"user": address,
 	})
@@ -189,7 +189,7 @@ func (i *Info) FrontendOpenOrders(address string) ([]OpenOrder, error) {
 }
 
 func (i *Info) AllMids() (map[string]string, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "allMids",
 	})
 	if err != nil {
@@ -204,7 +204,7 @@ func (i *Info) AllMids() (map[string]string, error) {
 }
 
 func (i *Info) UserFills(address string) ([]Fill, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "userFills",
 		"user": address,
 	})
@@ -233,7 +233,7 @@ func (i *Info) UserFillsByTime(address string, startTime int64, endTime *int64) 
 }
 
 func (i *Info) MetaAndAssetCtxs() (map[string]any, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "metaAndAssetCtxs",
 	})
 	if err != nil {
@@ -248,7 +248,7 @@ func (i *Info) MetaAndAssetCtxs() (map[string]any, error) {
 }
 
 func (i *Info) SpotMetaAndAssetCtxs() (map[string]any, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "spotMetaAndAssetCtxs",
 	})
 	if err != nil {
@@ -304,7 +304,7 @@ func (i *Info) UserFundingHistory(
 }
 
 func (i *Info) L2Snapshot(name string) (*L2Book, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "l2Book",
 		"coin": i.nameToCoin[name],
 	})
@@ -327,7 +327,7 @@ func (i *Info) CandlesSnapshot(name, interval string, startTime, endTime int64) 
 		"endTime":   endTime,
 	}
 
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "candleSnapshot",
 		"req":  req,
 	})
@@ -343,7 +343,7 @@ func (i *Info) CandlesSnapshot(name, interval string, startTime, endTime int64) 
 }
 
 func (i *Info) UserFees(address string) (*UserFees, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "userFees",
 		"user": address,
 	})
@@ -359,7 +359,7 @@ func (i *Info) UserFees(address string) (*UserFees, error) {
 }
 
 func (i *Info) UserStakingSummary(address string) (*StakingSummary, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "delegatorSummary",
 		"user": address,
 	})
@@ -375,7 +375,7 @@ func (i *Info) UserStakingSummary(address string) (*StakingSummary, error) {
 }
 
 func (i *Info) UserStakingDelegations(address string) ([]StakingDelegation, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "delegations",
 		"user": address,
 	})
@@ -391,7 +391,7 @@ func (i *Info) UserStakingDelegations(address string) ([]StakingDelegation, erro
 }
 
 func (i *Info) UserStakingRewards(address string) ([]StakingReward, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "delegatorRewards",
 		"user": address,
 	})
@@ -407,7 +407,7 @@ func (i *Info) UserStakingRewards(address string) ([]StakingReward, error) {
 }
 
 func (i *Info) QueryOrderByOid(user string, oid int64) (*OpenOrder, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "orderStatus",
 		"user": user,
 		"oid":  oid,
@@ -424,7 +424,7 @@ func (i *Info) QueryOrderByOid(user string, oid int64) (*OpenOrder, error) {
 }
 
 func (i *Info) QueryOrderByCloid(user, cloid string) (*OpenOrder, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "orderStatus",
 		"user": user,
 		"oid":  cloid,
@@ -441,7 +441,7 @@ func (i *Info) QueryOrderByCloid(user, cloid string) (*OpenOrder, error) {
 }
 
 func (i *Info) QueryReferralState(user string) (*ReferralState, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "referral",
 		"user": user,
 	})
@@ -457,7 +457,7 @@ func (i *Info) QueryReferralState(user string) (*ReferralState, error) {
 }
 
 func (i *Info) QuerySubAccounts(user string) ([]SubAccount, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "subAccounts",
 		"user": user,
 	})
@@ -473,7 +473,7 @@ func (i *Info) QuerySubAccounts(user string) ([]SubAccount, error) {
 }
 
 func (i *Info) QueryUserToMultiSigSigners(multiSigUser string) ([]MultiSigSigner, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "userToMultiSigSigners",
 		"user": multiSigUser,
 	})
@@ -490,7 +490,7 @@ func (i *Info) QueryUserToMultiSigSigners(multiSigUser string) ([]MultiSigSigner
 
 // PerpDexs returns the list of available perpetual dexes
 func (i *Info) PerpDexs() ([]string, error) {
-	resp, err := i.client.post("/info", map[string]any{
+	resp, err := i.client.Post("/info", map[string]any{
 		"type": "perpDexs",
 	})
 	if err != nil {

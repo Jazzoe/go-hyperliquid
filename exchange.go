@@ -90,7 +90,7 @@ func (e *Exchange) postAction(
 		payload["expiresAfter"] = *e.expiresAfter
 	}
 
-	return e.client.post("/exchange", payload)
+	return e.client.Post("/exchange", payload)
 }
 
 func (e *Exchange) GetInfo() *Info {
