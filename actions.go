@@ -119,7 +119,7 @@ type OrderWire struct {
 	Size       string         `json:"s"           msgpack:"s"`
 	ReduceOnly bool           `json:"r"           msgpack:"r"`
 	OrderType  map[string]any `json:"t"           msgpack:"t"`
-	Cloid      *string        `json:"c,omitempty" msgpack:"c,omitempty"`
+	Cloid      *string        `json:"c,omitempty" msgpack:"u,omitempty"`
 }
 
 // OrderAction represents the order action with deterministic field ordering
