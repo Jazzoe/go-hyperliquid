@@ -59,14 +59,17 @@ func GetUsdClassTransferAction(
 	toPerp bool,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":   "usdClassTransfer",
 		"amount": amount,
 		"toPerp": toPerp,
 	}
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetSpotTransferAction signs spot transfer action
@@ -75,7 +78,7 @@ func GetSpotTransferAction(
 	destination, token string,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":        "spotTransfer",
 		"amount":      amount,
@@ -83,7 +86,11 @@ func GetSpotTransferAction(
 		"token":       token,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetUsdTransferAction signs USD transfer action
@@ -229,17 +236,17 @@ func GetOrderAction(
 	timestamp int64,
 	vaultAddress string,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	orderRequests := make([]OrderWire, len(orders))
 	for i, order := range orders {
 		priceWire, err := floatToWire(order.Price)
 		if err != nil {
-			return common.Hash{}, fmt.Errorf("failed to wire price for order %d: %w", i, err)
+			return common.Hash{}, nil, fmt.Errorf("failed to wire price for order %d: %w", i, err)
 		}
 
 		sizeWire, err := floatToWire(order.Size)
 		if err != nil {
-			return common.Hash{}, fmt.Errorf("failed to wire size for order %d: %w", i, err)
+			return common.Hash{}, nil, fmt.Errorf("failed to wire size for order %d: %w", i, err)
 		}
 
 		// Build order type map with proper field ordering
@@ -275,5 +282,9 @@ func GetOrderAction(
 		Builder:  builderInfo,
 	}
 
-	return GetL1Action(action, vaultAddress, timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
