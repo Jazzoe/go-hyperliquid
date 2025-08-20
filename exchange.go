@@ -96,3 +96,7 @@ func (e *Exchange) postAction(
 func (e *Exchange) GetInfo() *Info {
 	return e.info
 }
+
+func (e *Exchange) GetClient() *Client {
+	return e.client
+}
