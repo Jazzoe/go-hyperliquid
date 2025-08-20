@@ -92,3 +92,7 @@ func (e *Exchange) postAction(
 
 	return e.client.post("/exchange", payload)
 }
+
+func (e *Exchange) GetInfo() *Info {
+	return e.info
+}
