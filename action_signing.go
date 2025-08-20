@@ -34,7 +34,6 @@ func getInner(
 
 // GetL1Action implements the same logic as Python's sign_l1_action
 func GetL1Action(
-	privateKey *ecdsa.PrivateKey,
 	action any,
 	vaultAddress string,
 	timestamp int64,
@@ -56,7 +55,6 @@ func GetL1Action(
 
 // GetUsdClassTransferAction signs USD class transfer action
 func GetUsdClassTransferAction(
-	privateKey *ecdsa.PrivateKey,
 	amount float64,
 	toPerp bool,
 	timestamp int64,
@@ -68,12 +66,11 @@ func GetUsdClassTransferAction(
 		"toPerp": toPerp,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetSpotTransferAction signs spot transfer action
 func GetSpotTransferAction(
-	privateKey *ecdsa.PrivateKey,
 	amount float64,
 	destination, token string,
 	timestamp int64,
@@ -86,12 +83,11 @@ func GetSpotTransferAction(
 		"token":       token,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetUsdTransferAction signs USD transfer action
 func GetUsdTransferAction(
-	privateKey *ecdsa.PrivateKey,
 	amount float64,
 	destination string,
 	timestamp int64,
@@ -103,12 +99,11 @@ func GetUsdTransferAction(
 		"destination": destination,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetPerpDexClassTransferAction signs perp dex class transfer action
 func GetPerpDexClassTransferAction(
-	privateKey *ecdsa.PrivateKey,
 	dex, token string,
 	amount float64,
 	toPerp bool,
@@ -123,12 +118,11 @@ func GetPerpDexClassTransferAction(
 		"toPerp": toPerp,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetTokenDelegateAction signs token delegate action
 func GetTokenDelegateAction(
-	privateKey *ecdsa.PrivateKey,
 	token string,
 	amount float64,
 	validatorAddress string,
@@ -142,12 +136,11 @@ func GetTokenDelegateAction(
 		"validatorAddress": validatorAddress,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetWithdrawFromBridgeAction signs withdraw from bridge action
 func GetWithdrawFromBridgeAction(
-	privateKey *ecdsa.PrivateKey,
 	destination string,
 	amount, fee float64,
 	timestamp int64,
@@ -160,12 +153,11 @@ func GetWithdrawFromBridgeAction(
 		"fee":         fee,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetAgent signs agent approval action
 func GetAgent(
-	privateKey *ecdsa.PrivateKey,
 	agentAddress, agentName string,
 	timestamp int64,
 	isMainnet bool,
@@ -176,12 +168,11 @@ func GetAgent(
 		"agentName":    agentName,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetApproveBuilderFee signs approve builder fee action
 func GetApproveBuilderFee(
-	privateKey *ecdsa.PrivateKey,
 	builderAddress string,
 	maxFeeRate float64,
 	timestamp int64,
@@ -193,7 +184,7 @@ func GetApproveBuilderFee(
 		"maxFeeRate":     maxFeeRate,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetConvertToMultiSigUserAction signs convert to multi-sig user action
@@ -210,12 +201,11 @@ func GetConvertToMultiSigUserAction(
 		"threshold": threshold,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
 }
 
 // GetMultiSigAction signs multi-signature action
 func GetMultiSigAction(
-	privateKey *ecdsa.PrivateKey,
 	innerAction map[string]any,
 	signers []string,
 	signatures []string,
@@ -229,5 +219,61 @@ func GetMultiSigAction(
 		"signatures": signatures,
 	}
 
-	return GetL1Action(privateKey, action, "", timestamp, nil, isMainnet)
+	return GetL1Action(action, "", timestamp, nil, isMainnet)
+}
+
+func GetOrderAction(
+	orders []CreateOrderRequest,
+	info *Info,
+	builderInfo *BuilderInfo,
+	timestamp int64,
+	vaultAddress string,
+	isMainnet bool,
+) (common.Hash, error) {
+	orderRequests := make([]OrderWire, len(orders))
+	for i, order := range orders {
+		priceWire, err := floatToWire(order.Price)
+		if err != nil {
+			return common.Hash{}, fmt.Errorf("failed to wire price for order %d: %w", i, err)
+		}
+
+		sizeWire, err := floatToWire(order.Size)
+		if err != nil {
+			return common.Hash{}, fmt.Errorf("failed to wire size for order %d: %w", i, err)
+		}
+
+		// Build order type map with proper field ordering
+		orderTypeMap := make(map[string]any)
+		if order.OrderType.Limit != nil {
+			orderTypeMap["limit"] = map[string]any{
+				"tif": order.OrderType.Limit.Tif,
+			}
+		} else if order.OrderType.Trigger != nil {
+			orderTypeMap["trigger"] = map[string]any{
+				"triggerPx": order.OrderType.Trigger.TriggerPx,
+				"isMarket":  order.OrderType.Trigger.IsMarket,
+				"tpsl":      order.OrderType.Trigger.Tpsl,
+			}
+		}
+
+		orderWire := OrderWire{
+			Asset:      info.NameToAsset(order.Coin),
+			IsBuy:      order.IsBuy,
+			LimitPx:    priceWire,
+			Size:       sizeWire,
+			ReduceOnly: order.ReduceOnly,
+			OrderType:  orderTypeMap,
+			Cloid:      order.ClientOrderID,
+		}
+		orderRequests[i] = orderWire
+	}
+
+	action := OrderAction{
+		Type:     "order",
+		Orders:   orderRequests,
+		Grouping: string(GroupingNA),
+		Builder:  builderInfo,
+	}
+
+	return GetL1Action(action, vaultAddress, timestamp, nil, isMainnet)
 }
