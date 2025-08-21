@@ -99,14 +99,18 @@ func GetUsdTransferAction(
 	destination string,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":        "usdTransfer",
 		"amount":      amount,
 		"destination": destination,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetPerpDexClassTransferAction signs perp dex class transfer action
@@ -116,7 +120,7 @@ func GetPerpDexClassTransferAction(
 	toPerp bool,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":   "perpDexClassTransfer",
 		"dex":    dex,
@@ -125,7 +129,11 @@ func GetPerpDexClassTransferAction(
 		"toPerp": toPerp,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetTokenDelegateAction signs token delegate action
@@ -135,7 +143,7 @@ func GetTokenDelegateAction(
 	validatorAddress string,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":             "tokenDelegate",
 		"token":            token,
@@ -143,7 +151,11 @@ func GetTokenDelegateAction(
 		"validatorAddress": validatorAddress,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetWithdrawFromBridgeAction signs withdraw from bridge action
@@ -152,7 +164,7 @@ func GetWithdrawFromBridgeAction(
 	amount, fee float64,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":        "withdrawFromBridge",
 		"destination": destination,
@@ -160,7 +172,11 @@ func GetWithdrawFromBridgeAction(
 		"fee":         fee,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetAgent signs agent approval action
@@ -168,14 +184,18 @@ func GetAgent(
 	agentAddress, agentName string,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":         "approveAgent",
 		"agentAddress": agentAddress,
 		"agentName":    agentName,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetApproveBuilderFee signs approve builder fee action
@@ -184,14 +204,18 @@ func GetApproveBuilderFee(
 	maxFeeRate float64,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":           "approveBuilderFee",
 		"builderAddress": builderAddress,
 		"maxFeeRate":     maxFeeRate,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetConvertToMultiSigUserAction signs convert to multi-sig user action
@@ -201,14 +225,18 @@ func GetConvertToMultiSigUserAction(
 	threshold int,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":      "convertToMultiSigUser",
 		"signers":   signers,
 		"threshold": threshold,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 // GetMultiSigAction signs multi-signature action
@@ -218,7 +246,7 @@ func GetMultiSigAction(
 	signatures []string,
 	timestamp int64,
 	isMainnet bool,
-) (common.Hash, error) {
+) (common.Hash, interface{}, error) {
 	action := map[string]any{
 		"type":       "multiSig",
 		"action":     innerAction,
@@ -226,7 +254,11 @@ func GetMultiSigAction(
 		"signatures": signatures,
 	}
 
-	return GetL1Action(action, "", timestamp, nil, isMainnet)
+	if s, err := GetL1Action(action, "", timestamp, nil, isMainnet); err == nil {
+		return s, action, nil
+	}
+
+	return common.Hash{}, nil, fmt.Errorf("GetL1Action failed")
 }
 
 func GetOrderAction(
